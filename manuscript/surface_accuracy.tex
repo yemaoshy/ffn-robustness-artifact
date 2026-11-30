@@ -1,0 +1,29 @@
+\begin{table}[!htbp]
+\caption{Pointwise 95\% intervals for out-of-fold accuracy (\%). $L$ is log prompt length and $B$ adds digit and mathematical-symbol fractions. Activation layers are selected within training folds.}
+\label{tab:surface-accuracy}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Skywork & OLMo & Qwen & DeepSeek \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt-only baselines}} \\
+Prompt length $L$ & [21.1, 78.9] & [13.7, 78.8] & [27.7, 84.8] & [57.6, 74.1] \\
+Prompt-only $B$ & [34.9, 90.1] & [13.7, 78.8] & [34.9, 90.1] & [53.2, 69.8] \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Activation-only controls (Table~\ref{tab:h2}, adaptive layers)}} \\
+$F$ & [0.2, 38.5] & [66.4, 100.0] & [34.9, 90.1] & [57.6, 73.9] \\
+$D$ & [9.9, 65.1] & [0.3, 48.2] & [42.8, 94.5] & [46.8, 63.8] \\
+$F+D$ & [61.5, 99.8] & [21.2, 86.3] & [9.9, 65.1] & [62.1, 78.1] \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt length plus activations}} \\
+$L+F$ & [27.7, 84.8] & [51.8, 99.7] & [61.5, 99.8] & [56.4, 72.5] \\
+$L+D$ & [9.9, 65.1] & [13.7, 78.8] & [34.9, 90.1] & [59.3, 75.2] \\
+$L+F+D$ & [42.8, 94.5] & [13.7, 78.8] & [73.5, 100.0] & [55.5, 71.9] \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Surface features plus activations}} \\
+$B+F$ & [27.7, 84.8] & [51.8, 99.7] & [61.5, 99.8] & [54.7, 71.4] \\
+$B+D$ & [34.9, 90.1] & [21.2, 86.3] & [61.5, 99.8] & [51.1, 68.1] \\
+$B+F+D$ & [34.9, 90.1] & [21.2, 86.3] & [73.5, 100.0] & [56.1, 72.9] \\
+\bottomrule
+\end{tabular}
+\end{table}

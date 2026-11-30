@@ -1,0 +1,28 @@
+{
+  "version": "qwen-default-ltokens-deployment-v1",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "reasoning_effort": "default",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "feature": "log1p(native user-only prompt token count; enable_thinking=True; generation prompt appended)",
+  "training_n": 14,
+  "known_binary_n": 12,
+  "alpha": 10.0,
+  "fitted": {
+    "mean": 4.58735895099207,
+    "scale": 0.4342383102170901,
+    "coef": 0.022168129999604484,
+    "intercept": 0.1371428571428572
+  },
+  "threshold": 0.12876844330697948,
+  "decision": "score < threshold",
+  "source_hashes": {
+    "inputs.json": "f05856ba4461424ff51a9829cb27548a1d31b5b0b1ca8f5d02d1640f707ba082",
+    "protocol.json": "4cade3d51ba025a55c4271cb901af0427c43d2fe267041f6547002bd8a0244ba"
+  },
+  "asset_hashes": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  "interpretation": "Full-data deployment refit, not OOF evaluation. Hyperparameters and threshold selected on grouped inner OOF."
+}

@@ -1,0 +1,64 @@
+\begin{table}[!htbp]
+\caption{Pointwise 95\% descriptive intervals for out-of-fold accuracy and balanced accuracy (percent). All methods select $C\in\{0.1,1,10\}$ within the training folds and classify $p\geq0.5$ as robust, as in Table~\ref{tab:h2}.}
+\label{tab:surface-controls-full}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{0.94}
+\textbf{Accuracy}\par\smallskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Skywork & OLMo & Qwen & DeepSeek \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt-only baselines}} \\
+Prompt length $L$ & {{Skywork:L:accuracy}} & {{OLMo:L:accuracy}} & {{Qwen:L:accuracy}} & {{DeepSeek:L:accuracy}} \\
+Prompt-only $B$ & {{Skywork:B:accuracy}} & {{OLMo:B:accuracy}} & {{Qwen:B:accuracy}} & {{DeepSeek:B:accuracy}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Activation-only controls (Table~\ref{tab:h2}, adaptive layers)}} \\
+$F$ & {{Skywork:F:accuracy}} & {{OLMo:F:accuracy}} & {{Qwen:F:accuracy}} & {{DeepSeek:F:accuracy}} \\
+$D$ & {{Skywork:D:accuracy}} & {{OLMo:D:accuracy}} & {{Qwen:D:accuracy}} & {{DeepSeek:D:accuracy}} \\
+$F+D$ & {{Skywork:F+D:accuracy}} & {{OLMo:F+D:accuracy}} & {{Qwen:F+D:accuracy}} & {{DeepSeek:F+D:accuracy}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt length plus activations}} \\
+$L+F$ & {{Skywork:L+F:accuracy}} & {{OLMo:L+F:accuracy}} & {{Qwen:L+F:accuracy}} & {{DeepSeek:L+F:accuracy}} \\
+$L+D$ & {{Skywork:L+D:accuracy}} & {{OLMo:L+D:accuracy}} & {{Qwen:L+D:accuracy}} & {{DeepSeek:L+D:accuracy}} \\
+$L+F+D$ & {{Skywork:L+F+D:accuracy}} & {{OLMo:L+F+D:accuracy}} & {{Qwen:L+F+D:accuracy}} & {{DeepSeek:L+F+D:accuracy}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Surface features plus activations}} \\
+$B+F$ & {{Skywork:B+F:accuracy}} & {{OLMo:B+F:accuracy}} & {{Qwen:B+F:accuracy}} & {{DeepSeek:B+F:accuracy}} \\
+$B+D$ & {{Skywork:B+D:accuracy}} & {{OLMo:B+D:accuracy}} & {{Qwen:B+D:accuracy}} & {{DeepSeek:B+D:accuracy}} \\
+$B+F+D$ & {{Skywork:B+F+D:accuracy}} & {{OLMo:B+F+D:accuracy}} & {{Qwen:B+F+D:accuracy}} & {{DeepSeek:B+F+D:accuracy}} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\textbf{Balanced accuracy}\par\smallskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Skywork & OLMo & Qwen & DeepSeek \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt-only baselines}} \\
+Prompt length $L$ & {{Skywork:L:BA}} & {{OLMo:L:BA}} & {{Qwen:L:BA}} & {{DeepSeek:L:BA}} \\
+Prompt-only $B$ & {{Skywork:B:BA}} & {{OLMo:B:BA}} & {{Qwen:B:BA}} & {{DeepSeek:B:BA}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Activation-only controls (Table~\ref{tab:h2}, adaptive layers)}} \\
+$F$ & {{Skywork:F:BA}} & {{OLMo:F:BA}} & {{Qwen:F:BA}} & {{DeepSeek:F:BA}} \\
+$D$ & {{Skywork:D:BA}} & {{OLMo:D:BA}} & {{Qwen:D:BA}} & {{DeepSeek:D:BA}} \\
+$F+D$ & {{Skywork:F+D:BA}} & {{OLMo:F+D:BA}} & {{Qwen:F+D:BA}} & {{DeepSeek:F+D:BA}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Prompt length plus activations}} \\
+$L+F$ & {{Skywork:L+F:BA}} & {{OLMo:L+F:BA}} & {{Qwen:L+F:BA}} & {{DeepSeek:L+F:BA}} \\
+$L+D$ & {{Skywork:L+D:BA}} & {{OLMo:L+D:BA}} & {{Qwen:L+D:BA}} & {{DeepSeek:L+D:BA}} \\
+$L+F+D$ & {{Skywork:L+F+D:BA}} & {{OLMo:L+F+D:BA}} & {{Qwen:L+F+D:BA}} & {{DeepSeek:L+F+D:BA}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Surface features plus activations}} \\
+$B+F$ & {{Skywork:B+F:BA}} & {{OLMo:B+F:BA}} & {{Qwen:B+F:BA}} & {{DeepSeek:B+F:BA}} \\
+$B+D$ & {{Skywork:B+D:BA}} & {{OLMo:B+D:BA}} & {{Qwen:B+D:BA}} & {{DeepSeek:B+D:BA}} \\
+$B+F+D$ & {{Skywork:B+F+D:BA}} & {{OLMo:B+F+D:BA}} & {{Qwen:B+F+D:BA}} & {{DeepSeek:B+F+D:BA}} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+$L$ is log prompt length. $B$ adds the fractions of digits and mathematical symbols to $L$. $F$ and $D$ are static and dynamic FFN features, respectively. Inner validation selects the activation layer in each training fold, with a shared layer for $F+D$. The dynamic prefix is 64 tokens.
+
+For Skywork, OLMo and Qwen, accuracy uses exact binomial intervals. Balanced accuracy combines Bonferroni-adjusted bounds for the two class recalls. For DeepSeek, percentile intervals use 50,000 bootstrap samples of the 137 original questions, keeping all associated proxy-label rows together (141 rows in total). All intervals treat the observed out-of-fold predictions as fixed.
+\end{minipage}
+\end{table}

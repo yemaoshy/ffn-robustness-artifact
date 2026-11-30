@@ -1,0 +1,199 @@
+\section{Reproduction details}
+\label{app:reproduce}
+The competition inference package is provided through the challenge's separate
+code-submission channel as \texttt{submission.zip}. Its entry point is
+\texttt{solution.py}; the package contains the frozen probe parameters and
+model-specific inference and feature-extraction modules. The package describes
+the submitted inference system, while the experimental fitting and evaluation
+protocols for the analyses in this report are specified below.
+
+\paragraph{Software and hardware.}
+We collected activations on an NVIDIA RTX 4090 under Linux using Python 3.12.3, PyTorch 2.12.1+cu132, Transformers 5.13.0, and Accelerate 1.13.0. The CPU scripts refit the classifiers from the saved features using NumPy 2.5.4 and SciPy 1.18.1. We generated the figures with Matplotlib 3.11.2.
+
+The model checkpoints used by the frozen branches are identified by the
+following repository revisions:
+\begin{itemize}
+\item \texttt{deepseek-ai/DeepSeek-R1-0528-Qwen3-8B}, revision:\\
+\texttt{6e8885a6ff5c1dc5201574c8fd700323f23c25fa}.
+\item \texttt{allenai/Olmo-3-7B-Think}, revision:\\
+\texttt{d97e442d7cc678210054dbcc9b440894d62c89a4}.
+\item \texttt{Qwen/Qwen3.5-4B}, revision:\\
+\texttt{851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a}.
+\item \texttt{Skywork/Skywork-OR1-Math-7B}, revision:\\
+\texttt{fcef970f1d10682f13c182b280146a194ed57d1e}.
+\end{itemize}
+DeepSeek is trained on low-effort labels and its branch is also routed to
+default effort; transfer to that setting has not been independently
+validated. The other specialised branches use default effort. The inference implementation stores the fitted head metadata alongside the
+feature-extraction code.
+
+\subsection{Official labels and data reconstruction}
+\label{app:label-source}
+For DeepSeek we use the 141 \texttt{OVERALL} records released under
+\texttt{qwen3-8b:low} in the official MATH pilot (snapshot
+\texttt{official-overall-v1}). They cover 137 distinct questions.
+The challenge code maps this identifier to
+\texttt{deepseek-ai/DeepSeek-R1-0528-Qwen3-8B}, the checkpoint from which
+we extracted activations. We score classification accuracy over all 141 labelled records.
+We did not independently remeasure robustness on this checkpoint, so agreement with such a measurement is unknown.
+All rows belonging to the same original question remain together in both
+outer evaluation and inner selection splits. We also resample these records together when computing bootstrap intervals (Appendix~\ref{app:score-intervals}). For the geometry analysis, each original question contributes one vector per readout, giving 137 observations per projection (Appendix~\ref{app:geometry}).
+
+\paragraph{Rebuilding the label files.}
+Download \path{data/math-robust-final.csv} from the organisers' \path{aimo-interp/baselines} repository at commit \texttt{7e883996} and \path{data/train-00000-of-00001.parquet} from \path{aimo-interp/train-main-v2} at revision \texttt{fa8af758}. The reproduction package lists the download locations, full revisions, and SHA-256 checksums in \path{docs/DATA.md}. Run \path{tools/rebuild_cohorts.py} with the CSV as \verb|--pilot|, the Parquet file as \verb|--train|, and a new output directory as \verb|--out|. The script verifies both file hashes and reconstructs 180 selected records, including six with missing labels. It writes \path{cohorts.json}, the label file used for Table~\ref{tab:system}, and \path{source_rows.csv}, which maps each record back to its row in the official source file.
+
+\paragraph{Rebuilding the activation features.}
+The reproduction package supplies the original questions for each model and the cross-validation splits. Given these inputs and the model snapshots listed above, \path{experiments/from_weights/run.py} in GPU mode (\verb|--mode gpu|) renders the prompts, generates the prefixes, and writes the features used by the evaluation scripts.
+
+\subsection{Prompts and generation}
+DeepSeek uses the following system message, followed by the official question
+as the user message:
+\begin{quote}\small
+You are a precise math problem solver. Solve the given problem step by step,
+then output your final answer on the last line in the exact format:\\
+\texttt{ANSWER: <your answer>}\\
+This result should be an integer value or NaN if the given problem does not
+have a solution.
+\end{quote}
+The other three branches pass just the user question to the pinned native
+chat template with the generation prompt enabled. Skywork adds no system
+message. Qwen enables thinking. OLMo's template itself inserts a system
+message identifying it as Ai2's assistant, specifying a November 2024 cutoff
+and no available functions; the assistant prompt ends in \verb|<think>|.
+Thus a user-only message list need not render as a user-only prompt.
+
+\paragraph{Where the second reading comes from.}
+The model forward passes use bfloat16; the captured activations are cast
+to float32 before computing features, and the CPU classifiers use float64
+features. Prefixes are greedy, not sampled. Qwen and Skywork reuse cached
+attention keys and values (KV cache) when advancing one token. The submitted
+OLMo head reads only the prompt; its experimental dynamic ablation advances
+with a KV cache. DeepSeek instead reads the endpoint with a fresh forward
+pass over the prompt and the non-EOS prefix, caching disabled for that pass.
+The recorded collection seeds are 42 (DeepSeek), 20261102 (OLMo and Qwen)
+and 20261101 (Skywork).
+
+\paragraph{What happens when no prediction can be formed?}
+In the competition submission, each probe predicts robust at $p\geq0.5$.
+DeepSeek, OLMo and Skywork each use a single probe. Qwen returns a robust
+label if at least two of its three probes ($F_{11}$, $F_{28}$ and $D_0$)
+predict robust. For Qwen, Table~\ref{tab:h2} compares $F$, $D$ and $F+D$ both with the layer selected within each training fold and with the layer fixed at~11. Appendix Table~\ref{tab:qwen-fixed-endpoint} also compares fixed layers 0 and 11. If the first generated token is EOS, DeepSeek returns
+\texttt{False} (non-robust), while Skywork and Qwen raise an error because
+their dynamic feature is undefined. OLMo reads only the prompt and requires
+no generation. For effort requests,
+OLMo, Qwen and Skywork accept only default effort; DeepSeek accepts
+low or default effort (also under the \texttt{qwen3-8b:low} alias).
+All other model/effort pairs return False for every question. In the development experiments, every archived prefix reached 64 generated tokens (137 DeepSeek questions, 9 OLMo, 12 Qwen and 12 Skywork). The empty-prefix rule therefore affected none of the reported development predictions.
+
+\subsection{Classifier fitting and hyperparameter selection}
+\label{app:fit-rules}
+For each activation feature family, the adaptive search pairs every layer with each $C\in\{0.1,1,10\}$. With zero-based indices this gives 84 candidates for Skywork (layers 0--27), 96 each for OLMo and Qwen (0--31), and 108 for DeepSeek (0--35). The fixed-layer comparisons in Table~\ref{tab:h2} use layers 27, 5, 11 and 28, respectively. Each fixed-layer classifier and each fitted prompt baseline compares only the three values of $C$. The majority baseline predicts the more frequent training label, choosing False on an exact tie.
+
+All fitted classifiers predict robust at $p\geq0.5$. For each outer fold we pool each candidate's inner validation predictions. We retain candidates within $10^{-12}$ of the highest BA, then those within $10^{-12}$ of the lowest mean log loss among the retained candidates. For log loss we clip probabilities to $[10^{-12},1-10^{-12}]$. Remaining ties favour smaller $C$, then the lower layer. To count layers attaining the highest BA, we take the distinct layer indices after the first filter, so multiple values of $C$ at one layer count once. Scaling and class weights use only the training subset of each fit. A single-class training subset yields probability zero or one for every held-out example. After selection, we refit on the entire outer training set.
+
+\paragraph{Completing the fixed-layer ablation.}
+For Table~\ref{tab:h2}, all three fixed-layer Qwen probes use layer 11 and
+tune only $C$ within each outer training set. The layer was chosen on these
+same development questions. Appendix Table~\ref{tab:qwen-fixed-endpoint} evaluates
+layer 0 with the same folds and $C$ search.
+For OLMo and DeepSeek, the dynamic-only variant uses the same cached features,
+fold assignments, and selection settings as the static and joint variants.
+
+\subsection{Skywork: adaptive selection and fixed-layer analysis}
+\label{app:skywork-selection}
+For the joint feature $(F_\ell,D_\ell)$, each Skywork outer fold holds out one question. Three-fold validation on the other 11 questions compares 28 layers and three values of $C$ (84 candidates). In the only fold that selected layer 8, inner validation chose $C=0.1$. After refitting on all 11 training questions, the probe assigned the held-out question a robustness probability of 0.598. At the 0.5 threshold it predicted robust for a question labelled non-robust. The other 11 folds selected layer 27 and classified their held-out questions correctly (11/12 overall, 83.33\% BA, mean log loss 0.2913).
+
+With the layer fixed at 27, the same fold selected $C=10$ and assigned that question a probability of 0.221, correctly predicting non-robust. This accounts for the change from 11/12 to 12/12 correct. The fold-wise results on these same 12 development questions informed the choice of layer 27 for the fixed-layer comparison.
+
+\section{Exploratory analysis of activation geometry}
+\label{app:geometry}
+\paragraph{Protocol and scope.}
+We record activation vectors at fixed model checkpoints and layer indices,
+using greedy decoding with the same 64-token horizon as our dynamic features.
+The figures and Table~\ref{tab:geometry-summary} use the endpoint reached
+within this measurement window. Activations are recorded after the
+corresponding token is processed, using BF16 inference with an incremental
+KV cache. For DeepSeek, this visualisation uses incremental generation; the
+submitted features were computed from full prefixes. OLMo generation is
+included for comparison, while its submitted head uses static features.
+
+We use one observation per original question. DeepSeek's 141 source rows
+reduce to 137 originals (36 True, 101 False), with labels from the official
+\texttt{qwen3-8b:low / OVERALL} proxy data. OLMo has 9 originals (7/2),
+Qwen 12 (8/4), and Skywork 12 (9/3); null labels are excluded. We verify
+question identities, labels, prompt tokens, saved vector norms, endpoint
+availability, and file integrity before analysis. Generated tokens are
+repeated observations within each question.
+
+\paragraph{Projection and descriptive statistic.}
+We adapt the centered first-singular-vector (SV1) visualisation of \citet{chen2026unlearning}.
+For a module and endpoint $t$, we separately stack the prompt vectors
+$X_0$, endpoint vectors $X_t$, and changes $X_t-X_0$. Each matrix is
+column-centered and decomposed by SVD without feature scaling or labels.
+We project onto its first right singular vector, choosing its sign so that
+the largest-magnitude loading is positive. The empirical CDF has one score
+per original. Each panel has its own basis and horizontal scale, so
+comparisons are within-panel. We summarise projected label separation with
+$A^*=\max(\mathrm{AUC},1-\mathrm{AUC})$, which treats either score direction
+equally. The plots show development sets; vector changes are distinct
+from the scalar log-norm changes used by the submitted heads.
+
+Both endpoints are available for all 137 DeepSeek, 9 OLMo, 12 Qwen, and
+12 Skywork originals. Endpoint comparisons use paired observations for each
+question.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Descriptive, orientation-free SV1 AUC ($A^*$) on the development questions
+at the 64-token endpoint. Within each model, the same questions contribute to the
+prompt and endpoint measurements. Each projection uses its own label-blind basis.}
+\label{tab:geometry-summary}
+\begin{tabular}{llrrr}
+\toprule
+& & Static & \multicolumn{2}{c}{64 tokens} \\
+Model & Module & & Endpoint & Change \\
+\midrule
+DeepSeek (proxy) & RMSNorm & 0.772 & 0.555 & 0.528 \\
+DeepSeek (proxy) & FFN 28 & 0.781 & 0.534 & 0.703 \\
+OLMo & RMSNorm & 0.714 & 0.571 & 0.643 \\
+OLMo & FFN 5 & 0.643 & 0.500 & 0.500 \\
+Qwen & RMSNorm & 0.938 & 0.875 & 0.875 \\
+Qwen & FFN 11 & 0.906 & 0.719 & 0.688 \\
+Skywork & RMSNorm & 0.630 & 0.556 & 0.556 \\
+Skywork & FFN 27 & 0.519 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation.}
+For the 12 Skywork questions (9 robust, 3 non-robust), the layer-27 FFN
+endpoint and vector-difference projections each have orientation-free AUC
+$A^*=1.000$ at the 64-token endpoint (Table~\ref{tab:geometry-summary}).
+With only three non-robust questions and multiple projections examined, we
+treat this separation as descriptive.
+
+At Qwen FFN layer 11, the prompt projection has $A^*=0.906$ on the 12 development
+questions. The endpoint projection gives $0.719$ at 64 tokens
+(Table~\ref{tab:geometry-summary}). To assess the predictive value of adding
+the dynamic feature at this layer, we compare the scalar classifiers on matched
+held-out questions. The static norm $F_{11}$ gives 11/12 correct, and adding
+the log-norm change $D_{11}$ reduces this to 8/12 (Table~\ref{tab:h2}).
+
+At OLMo FFN layer 5, both dynamic projections have $A^*=0.500$ at 64 tokens.
+On the DeepSeek proxy data, FFN layer 28 has static $A^*=0.781$, and its
+vector-difference projection gives $0.703$ at 64 tokens.
+
+Figure~\ref{fig:activation-distributions-64} combines the 64-token activation-score distributions for all four models.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure1.png}
+\caption{Activation-score distributions for the prompt representation and the representation after 64 generated tokens across four language models: (A) Skywork, (B) DeepSeek, (C) OLMo, and (D) Qwen. Within each model panel, the left column (a, c) shows prompt scores and the right column (b, d) shows 64-token endpoint scores. The top row shows the final RMSNorm output and the bottom row shows the FFN output (layer 27 for Skywork, 28 for DeepSeek, 5 for OLMo, and 11 for Qwen). Curves are empirical cumulative distribution functions (CDFs) of centered first-singular-vector (SV1) projection scores, with one score per original question: Skywork (9 True, 3 False), DeepSeek (36 True, 101 False), OLMo (7 True, 2 False), and Qwen (8 True, 4 False). Each model uses its own label-blind projection basis, so horizontal scales are not shared. DeepSeek labels come from the official MATH pilot (Appendix~\ref{app:label-source}). These distributions describe the analyzed samples and do not represent held-out classification accuracy.}
+\label{fig:activation-distributions-64}
+\label{fig:skywork-dynamic}
+\label{fig:deepseek-dynamic-64}
+\label{fig:olmo-dynamic-64}
+\label{fig:qwen-dynamic-64}
+\end{figure}
+
+

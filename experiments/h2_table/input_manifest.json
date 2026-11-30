@@ -1,0 +1,49 @@
+{
+  "sha256": {
+    "Skywork.json.gz": "bfbc94b836f744e79e092d091dffe0b64c8d181747e65f11128ca598b72c456f",
+    "OLMo.json.gz": "aac7477c2253457e54724b142c1a5528dbda4da5af78df60133af801e648a270",
+    "Qwen.json.gz": "1e20689a40736b1b403608dc4f7e5347907332d8f4837ce14046413d4475fdd7",
+    "DeepSeek.json.gz": "a0af1d0561737f20d13a1e394003a4ca8d76882d9c79d314e073296bda6c2c26"
+  },
+  "origin_sha256": {
+    "archive:Skywork-features.csv": "784cfe4fcae9b143137c9ea0c8b8358a88798b01f27f738f4b94b73ca50f5e8a",
+    "archive:OLMo-features.csv": "7de2c8967bebcf880faf9f456f03506ea67f9039746ac8bebf9e2b1cb1e6992e",
+    "archive:Qwen-features.csv": "95360953033f1580556bab39eb7909825d81b18c20f692788d1cffef1911211c",
+    "archive:DeepSeek-features.csv": "b0395c42a8418f408ce32c3b62ab269af03963466ce6bdc5086d813419c018b6",
+    "archive:skywork/skywork_feature_screen.py": "0a238922b4733f7928672b501095b7545cc6d0a32a0db2b2f563b7de08903f54",
+    "archive:skywork/features.json": "866b535c96b26ead3bcf86dde1fab27ab5d7b42de3f8351995ce8af7a7cdba40",
+    "archive:skywork/oof.json": "4606e11d21aae720d9dde26c5e55a4ebf64afd538b811ac476cdd608ac23e12d",
+    "archive:skywork/outer-00.json.gz": "93f5fd035f0596581ce9c89bed2b58350d2640e65160b5766197d6d5c80accb5",
+    "archive:skywork/outer-01.json.gz": "b41f713c3e331dcf3dc09e6f651b1719a930fba48b83aa5e33bb2fa8e2066684",
+    "archive:skywork/outer-02.json.gz": "c57a2203fc0b66be57d1ae202f5724920850cde3268ccb5401517af75c69b8b6",
+    "archive:skywork/outer-03.json.gz": "33f011b5f8cf6979afedc077682d4c2b7dd9bfe4ba0c002f7a922e4bd6eff392",
+    "archive:skywork/outer-04.json.gz": "30a94989fa191cae58c33df2bc0b4dc7a8826b4cbc11ff9d7a0282d6ae2308c2",
+    "archive:skywork/outer-05.json.gz": "aa479f58de3f0acc287712ecb3ba8ae27c432052945ec4983a2330fb98a2838c",
+    "archive:skywork/outer-06.json.gz": "186ec1ce486f4cb6a97480d7f4804e33b99c5fa29b8b01e9fd33f37bd193e784",
+    "archive:skywork/outer-07.json.gz": "6fe87ac2ff2768f25fe87ab1a80b40d63052248f4547c99bf5afd13dba19094e",
+    "archive:skywork/outer-08.json.gz": "60fa55aa16330dff6631ee2792c19fae048ba52ab94b4ba024d60584da4cfa26",
+    "archive:skywork/outer-09.json.gz": "2c33ab2a857742d549d5e59c43956ebca6badeedb9f71204b2c9d10c744e3c79",
+    "archive:skywork/outer-10.json.gz": "84bcd50eba97f1795be761e9813254d286f4d6d6abcd09c96d78b9aea2b8fecd",
+    "archive:skywork/outer-11.json.gz": "e7f4acafaf109bdb6dec36adf663e085cc3f79db492aabcb37b2bbb83dc30bad",
+    "archive:skywork/originals.jsonl": "5210b8dde3f63b813509983235ace665aa348747c17e682b7be3339f8b3b6bf4",
+    "archive:skywork/olmo_fixed_delta_probe.py": "d0cd554d946d9cd70a85e3df863dbfdd15b6412d5b1dc8cf5e7fec638c778c46",
+    "archive:train-00000-of-00001.parquet": "e18eb44207e7987781ec2ff214793196038442bdc1466fdf5498f3e87ec58285",
+    "archive:olmo/results.json": "4b3b3013ec6cf49334e8ff95bff0a2c371da3c8582188a8071fa61701f101e4b",
+    "archive:olmo/features.json": "b09cb0f09aa2784431f4b85a176243f0a9c91a12c7a62bc74fa285ed1912ab31",
+    "experiments/nested_selection/qwen/solver.py": "d91557f7b1fc4668aea1642b419d60034c9cb4f0416738bc4d2ed9a5ca9cdbe5",
+    "experiments/nested_selection/qwen/source/cases.json": "fe6b8a0eaecf8272f6fe2b0af444aa2911c980ee497c58dae96c1360db200df9",
+    "archive:qwen/protocol.json": "98b4181846c6b1bfc1082235cc9b0cbe4bf6d3dc86950bef967c63e39635bc33",
+    "archive:folds.json": "6020cffd7a120731e61c20d7b97ddbecaecd90fd02474a8fcff490ed98b8c7f6",
+    "archive:deepseek/solver.py": "97a2937d8f4414590d2b15c8b6509d6ba55ff775ffcfa369b5e608cfbe1c4d7a",
+    "archive:deepseek/cases.json": "4250fb13732b9a1e7b4c65bd94198b8cd056e58126eff9637975d63a63e6f478",
+    "archive:deepseek/folds.json": "728845c34a609f89a2a8e6ef30164af0f936981733ec8e966110edf2ebd1a04b",
+    "archive:deepseek/protocol.json": "dcdee8d87e3d3bb5a0555270715d1e0bfb09ab875951290f174bc00385bec031",
+    "archive:official_labels.jsonl": "6363649a8e70035526f4dda1afe4b4757c5d07c8924bd8562718d8d0749f2c74"
+  },
+  "solver_sources": {
+    "Skywork": "archive:skywork/skywork_feature_screen.py",
+    "OLMo": "archive:skywork/olmo_fixed_delta_probe.py",
+    "Qwen": "experiments/nested_selection/qwen/solver.py",
+    "DeepSeek": "archive:deepseek/solver.py"
+  }
+}

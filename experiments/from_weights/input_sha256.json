@@ -1,0 +1,12 @@
+{
+  "DeepSeek-questions.json": "33b6703a7c0607e792338384defd7da810e20bdde1b398f9ebd5dc8c760f04d1",
+  "DeepSeek-reference.json": "9eb066aa2c85783c851317d88fc77fddc6a80e7b61551f7af4c60c1d3f0b8e1d",
+  "OLMo-questions.json": "7231bea522e6843f158b4fbf60a6ca9d5bc9a518c239696510cd61871e8637b7",
+  "OLMo-reference.json": "110a0411703723edf4cc6b88f96daf99fa2fbe30e11246c842d454bd1235af3f",
+  "Qwen-questions.json": "8daa14677f12dada49357a3acae138539aa17eb619248c9fe0632400d3c1efeb",
+  "Qwen-reference.json": "c0539060b5b8b323f7224423de2ba2b4a71c2dde33ab456de7176de1fb1e18b0",
+  "Skywork-questions.json": "6b581d298fd9e25b6e6c4d7cd73e8740f1653fb0477573e292c09e662b922983",
+  "Skywork-reference.json": "07dee08abbbd4899567f0b3742950c301dd07f8ea8781bd36ed3c9b61fb8232b",
+  "models.json": "6b86ed4c452bf756ce79ef5a485a8c5d07ab57eb1329c07c1f3a5943f7764890",
+  "splits.json": "1ea5d4ee3882bc6c866dda0fc7bc22bceadec53c336bb990da17c5191e454ed3"
+}

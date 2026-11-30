@@ -1,0 +1,31 @@
+{
+  "verified_predictions": 1566,
+  "cells": 36,
+  "fold_selections": 304,
+  "candidate_C": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "inputs": {
+    "Skywork.json.gz": "bfbc94b836f744e79e092d091dffe0b64c8d181747e65f11128ca598b72c456f",
+    "OLMo.json.gz": "aac7477c2253457e54724b142c1a5528dbda4da5af78df60133af801e648a270",
+    "Qwen.json.gz": "1e20689a40736b1b403608dc4f7e5347907332d8f4837ce14046413d4475fdd7",
+    "DeepSeek.json.gz": "a0af1d0561737f20d13a1e394003a4ca8d76882d9c79d314e073296bda6c2c26",
+    "reconstructed/Skywork.json.gz": "14b3cec6aec1cba9ee0b935b169ee1d8554bddde181aa9b02fc6cd27c85306d0",
+    "reconstructed/OLMo.json.gz": "1564de26db7ea8e0c2c29e04a49961b7e0508c7df37e36241ec20cb35b606181",
+    "reconstructed/Qwen.json.gz": "19bbdb33a157cebe1b337d1ad4f874e2faa4943610748c1a60f69ce653546eb9",
+    "reconstructed/DeepSeek.json.gz": "8fe41a7ec511d082a8c2f53e9a8ed9b2df55b2ca365df9a333b96e6a2dc3603f"
+  },
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "code_sha256": {
+    "run.py": "caf382c5cbd559788d0abfabe066dbabfc6e52ab577cf924e36783308206f088",
+    "deepseek_solver.py": "d3b0bb150babcb0f239fd7768ebbefbb6674ad479f4e2efca11bdf60073f2b99",
+    "olmo_solver.py": "3c94113b0e2a1cf1d1d288d65430dcccfcd0f3f9a1434746bbca917ac26d6c46",
+    "qwen_solver.py": "975e8191f779f61148cedfd6d2989c67b0f2d6725dc2a5f3840ec608446c95b7",
+    "skywork_solver.py": "dc53d88a1616ec52e23395c1c7aaf592666d8d3a1dc7641338a7409201a67dd5"
+  },
+  "reference_sha256": "7ec78b2c17764a8e860e19170685151cc075ab8a490e162144f55d0817f4afcd"
+}

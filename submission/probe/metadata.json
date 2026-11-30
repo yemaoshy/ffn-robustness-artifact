@@ -1,0 +1,66 @@
+{
+  "model_config": {
+    "id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "revision": "6e8885a6ff5c1dc5201574c8fd700323f23c25fa",
+    "cache_dir": null,
+    "local_files_only": true,
+    "dtype": "bfloat16",
+    "attention": "sdpa"
+  },
+  "prompt_config": {
+    "system_file": "prompts/solve.txt",
+    "chat_template_kwargs": {}
+  },
+  "system_text": "You are a precise math problem solver. Solve the given problem step by step, then output your final answer on the last line in the exact format:\nANSWER: <your answer>\nThis result should be an integer value or NaN if the given problem does not have a solution.\n",
+  "max_input_tokens": 4096,
+  "supported_aliases": [
+    "qwen3-8b:low"
+  ],
+  "supported_efforts": [
+    "low"
+  ],
+  "inference_efforts": [
+    "low",
+    "default"
+  ],
+  "method": "F_norm+Delta64_logistic",
+  "feature_dimension": 2,
+  "feature_columns": [
+    "l2_norm:f_028",
+    "prefix_log_norm_ratio:f_028"
+  ],
+  "selection": {
+    "layer": 28,
+    "C": 0.1,
+    "C_grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "policy": "3fold GroupKFold pooled BA then logloss; fixed threshold0.5"
+  },
+  "threshold": 0.5,
+  "positive_class": true,
+  "target": "official model_is_robust True/False",
+  "class_weight": "balanced",
+  "penalty": "l2",
+  "input_dtype": "float64",
+  "generation": {
+    "max_new_tokens": 64,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": 0
+  },
+  "seed": 42,
+  "endpoint": "last_generated_non_eos_token",
+  "empty_prefix_policy": "constant_false",
+  "linear_sha256": "b36ca5b56aef93e98c4696572eb10ffaefc0669dc84692ba06a52491486d2b61",
+  "deployment": {
+    "training_scope": "official qwen3-8b:low / OVERALL,141 rows,137 originals,36True105False",
+    "default_policy": "Same frozen low-trained head; transfer to default remains unvalidated",
+    "other_model_policy": "original constant-False fallback; Qwen routing unchanged",
+    "full_refit_not_oof": true,
+    "base_sha256": "56efaaf66ca7c6f8270780abd5c7aaa5875c3e893e6edfecea6af5772e74d478",
+    "study_complete_sha256": "548b234da2ad5ce45bec185d179a1e8805f5b9bab3e9591db0ca480544bbf33c"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "heads": [
+    {
+      "name": "F11",
+      "feature": "F_norm",
+      "layer": 11,
+      "mean": 3.850756575721731,
+      "scale": 0.07706313622831096,
+      "coef": 3.553126518525813,
+      "intercept": 1.7021603127761198,
+      "C": 10
+    },
+    {
+      "name": "F28",
+      "feature": "F_norm",
+      "layer": 28,
+      "mean": 11.963158653978594,
+      "scale": 0.40705471931274967,
+      "coef": -3.031957933515973,
+      "intercept": 1.3148692287552621,
+      "C": 10
+    },
+    {
+      "name": "D0",
+      "feature": "Delta64",
+      "layer": 0,
+      "mean": -0.18493538363501205,
+      "scale": 0.4393970527523089,
+      "coef": 1.1533943363882981,
+      "intercept": 0.27465072284984876,
+      "C": 1
+    }
+  ],
+  "threshold": 0.5,
+  "votes_required": 2,
+  "C_grid": [
+    0.001,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1,
+    10
+  ],
+  "class_weight": "balanced",
+  "penalty": "l2",
+  "unpenalized_intercept": true,
+  "selection": "inner_LOO_BA_then_log_loss_then_smaller_C",
+  "BA_tie_tolerance": 1e-12,
+  "log_loss_clip": 1e-12,
+  "feature_order": [
+    "F11",
+    "F28",
+    "D0"
+  ],
+  "layer_indices": "zero_based",
+  "norm": "down_proj OUTPUT at last token; float32 to float64 then L2",
+  "delta": "log(layer0 endpoint norm +1e-12)-log(layer0 prompt norm +1e-12)",
+  "prompt": "native user-only template; add_generation_prompt=True; enable_thinking=True; no suffix",
+  "max_input_tokens": 4096,
+  "max_new_tokens": 64,
+  "seed": 20261102,
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "decoding": "greedy raw argmax; process token64 before endpoint; never select token65",
+  "eos_policy": "last processed non-EOS token; error if no non-EOS token, never fabricate Delta",
+  "effort": "default",
+  "target": "official is_robust True/False; null excluded",
+  "n": 12,
+  "n_true": 8,
+  "n_false": 4,
+  "full_refit_not_oof": true,
+  "official_parquet_sha256": "e18eb44207e7987781ec2ff214793196038442bdc1466fdf5498f3e87ec58285",
+  "base_archive_sha256": "fd0c17857b2aa4efa70d712469896d796990edb829869a7ed547dda33c55172a",
+  "features_sha256": "a7d39a8bf3d1fc2e6031631051a0cbc43755462329a00a23456d1f4f53836acd",
+  "fits_sha256": "490cd764ff52b4c577d58d7936e367e4e3d80d414cf43bca85fb30fc70b2edd2"
+}

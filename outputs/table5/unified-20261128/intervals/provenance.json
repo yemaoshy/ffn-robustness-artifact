@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "summary.csv": "623e40f0f88a197517cfe03bae24d117da2c0d9871fe31a49a6bcbb802db72cb",
+    "per_case.csv": "3a7c6e51984614c98a2887e0d3f905bc2a1fac16c624d72ad7f35bcd5815a9c7",
+    "intervals.py": "05ef1c895fe07f045c9146844204a1f28958a426ca499b81f6794def994a2922",
+    "summary_with_intervals.csv": "7242c539c67a5bf07b184db5fca2814c53d2e86c5574068d90a5faa2a10595e2",
+    "paired_intervals.csv": "97c4d0185e6e2c9e1297131ea0c5b3910f874998ccca6feb83e3b8f5c29f6a92"
+  },
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "seed": 20261124,
+  "group_draws": 50000,
+  "point_rows_checked": 44,
+  "paired_rows_checked": 24
+}

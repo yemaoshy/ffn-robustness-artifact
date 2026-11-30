@@ -1,0 +1,73 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\relax\fi
+% Anonymous technical report using the official NeurIPS 2026 style.
+\documentclass{article}
+\usepackage{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[percent]{overpic}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\title{Static and Dynamic FFN Activation Statistics for Predicting Mathematical Robustness}
+% Keep identifying author information out of the review source and PDF.
+\author{Anonymous Author(s)}
+\hypersetup{pdftitle={Static and Dynamic FFN Activation Statistics for Predicting Mathematical Robustness},pdfsubject={AIMO Interpretability Challenge technical report},pdfauthor={},pdfkeywords={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can the first few tokens of a solution help predict whether a language model
+will maintain its accuracy when a math problem is reworded?
+For the AIMO Interpretability Challenge, we train logistic regression probes
+to predict this robustness using two scalar features from a single feed-forward layer.
+As the model solves the original problem, we measure the layer's output norm
+at the final prompt token and the change in log norm over a prefix of up to
+64 generated tokens.
+We evaluate probes by selecting the layer within each training fold and
+comparing predictions on held-out questions using either feature alone or both together.
+Skywork was most accurate with both features (11/12 robustness labels correct),
+OLMo with the initial norm alone (9/9), and Qwen with the change alone (9/12).
+On DeepSeek's proxy labels, the joint probe trailed the majority baseline
+(99/141 versus 105/141).
+With their respective best-performing features, the probes selected layer~27
+for Skywork in 11 of 12 folds, layer~5 for OLMo in all 9, and layer~0 for
+Qwen in 9 of 12. These patterns suggest that both the value of early generation
+for predicting robustness and the layer at which to measure it may depend on the model.
+Our competition submission scored 7/14 on the private leaderboard in the Small track.
+\end{abstract}
+\input{body_en}
+
+% Excluded sections begin on a new page for later page-count verification.
+% Title, abstract, and all numbered main-text sections count toward the six-page limit.
+\clearpage
+\section*{Limitations}
+The OLMo, Qwen and Skywork development sets contain only 2, 4 and 3 non-robust questions out of 9, 12 and 12, respectively. We selected the layer and regularisation strength within each training fold, but used the same development questions to choose feature families, the 64-token window and layers for the fixed-layer comparisons. The private leaderboard score measures the performance of the full submission, leaving each probe's contribution unresolved.
+
+Our prompt baselines capture length and the fractions of digits and mathematical symbols. Whether FFN features predict sensitivity to reformulation among questions with similar original solve rates remains open. At Qwen layer~0, the log norm at the 64th generated token and its change from the prompt end gave identical class predictions. Each of the 12 questions had a different token at that position, precluding a comparison at fixed token identity (Appendix Table~\ref{tab:qwen-fixed-endpoint}).
+
+Each model was evaluated on its own questions and prompts, which limits direct comparisons across models. For DeepSeek, we trained the classifier on low-effort proxy labels and also used it at default effort. Its accuracy at default effort has yet to be evaluated independently.
+
+\section*{AI usage statement}
+The authors conceived the study, chose the methods, and analyzed and interpreted the recorded experimental results. The authors alone made the final decisions about the research direction, which experiments to run, what to submit, and which claims to make. OpenAI Codex was used for code implementation and debugging,
+experiment-script preparation, manuscript editing and language polishing, and
+LaTeX preparation. It was not used to create problem instances, ground-truth
+labels, or experimental results. The authors reviewed all AI-assisted work and
+take full responsibility for the final content, including the text, claims,
+code, and other artifacts.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\clearpage
+\appendix
+\input{appendix_en}
+\clearpage
+\section{Additional controls and score intervals}
+\label{app:score-intervals}
+\input{surface_controls_full}
+\clearpage
+\input{qwen_endpoint_control}
+\end{document}

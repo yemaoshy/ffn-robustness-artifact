@@ -1,0 +1,72 @@
+\subsection*{Qwen fixed-layer probes and endpoint controls}
+In Table~\ref{tab:adaptive-selection}, the $D$ probe selected layer 0 in 9
+of 12 folds, and layer 0 was the sole layer attaining the highest inner BA
+in those folds. The $F$ probe selected layer 11 in 6 folds, each time tied
+with at least one other layer. Both fixed layers were chosen using these
+12 development questions. Panel A of Table~\ref{tab:qwen-fixed-endpoint}
+compares both fixed layers with fold-wise selection on the same folds.
+$F_{11}$ and $D_0$ each classified 11/12 correctly and missed different
+questions. Of the three folds in which $D$ selected layer 27, fixing layer 0
+corrected two errors and preserved the remaining correct classification.
+
+All 12 questions reached the 64th generated token, at position $t_{64}$.
+In the first block, let $P_0=\log(F_0+\epsilon)$ be the prompt-end log norm
+and $E_0=\log(\lVert h_{0,t_{64}}\rVert_2+\epsilon)$ the endpoint log norm,
+where $\epsilon=10^{-12}$. Then $D_0=E_0-P_0$. Panel B compares these FFN
+features with predictors that use only the identity or character category
+of the 64th generated token. The categories are letters, digits, whitespace,
+punctuation or symbols, and mixed tokens.
+
+\begin{table}[!htbp]
+\caption{Fixed-layer ablation and endpoint controls on the 12 Qwen development questions. Panel A reports correct/total (accuracy, balanced accuracy), with both rates expressed as percentages.}
+\label{tab:qwen-fixed-endpoint}
+\centering\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{A. Layer selection and fixed-layer ablation}} \\
+Feature & Fold-wise selection & Fixed layer 11 & Fixed layer 0 \\
+\midrule
+$F$   & 8/12 (66.7, 62.5) & 11/12 (91.7, 93.8) & 5/12 (41.7, 43.8) \\
+$D$   & 9/12 (75.0, 81.2) & 7/12 (58.3, 62.5)  & 11/12 (91.7, 93.8) \\
+$F+D$ & 4/12 (33.3, 37.5) & 8/12 (66.7, 68.8)  & 10/12 (83.3, 87.5) \\
+\bottomrule
+\end{tabular*}
+
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{B. Layer-0 norms and token controls}} \\
+Input & Correct & Accuracy (\%) & BA (\%) \\
+\midrule
+Prompt-end log norm $P_0$ & 5/12 & 41.7 & 43.8 \\
+Endpoint log norm $E_0$ & 11/12 & 91.7 & 93.8 \\
+Log-norm change $D_0$ & 11/12 & 91.7 & 93.8 \\
+\addlinespace
+Exact token ID (lookup or one-hot) & 8/12 & 66.7 & 50.0 \\
+Token character category & 7/12 & 58.3 & 56.3 \\
+\addlinespace
+$D_0$ + one-hot token ID & 8/12 & 66.7 & 56.3 \\
+$D_0$ + token character category & 7/12 & 58.3 & 56.3 \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+All rows use the outer leave-one-question-out folds of Table~\ref{tab:h2}.
+The logistic probes follow its training-fold scaling and class weights.
+Inner validation compares $C\in\{0.1,1,10\}$ by BA, then log loss, then
+smaller $C$. The logistic probes use a classification threshold of 0.5.
+\end{minipage}
+\end{table}
+
+Subtracting the prompt log norm changed the predicted probabilities and
+preserved all 12 held-out classifications. The $E_0$ and $D_0$ probes both
+missed the same robust question. Relative to $P_0$, $D_0$ corrected six
+errors and introduced none.
+
+$D_0$ outperformed the two token-only controls on these development
+questions. All 12 endpoint IDs were distinct, so exact-ID lookup fell back
+to the training-fold majority for every held-out question. Character
+categories recur across questions and provide a coarser text-only control.
+Whether $D_0$ distinguishes robustness labels among questions sharing the
+same endpoint token remains open.

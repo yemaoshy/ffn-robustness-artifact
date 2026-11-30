@@ -1,0 +1,32 @@
+{
+  "common_C": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "threshold": 0.5,
+  "prefix": 64,
+  "cohort_input_sha256": {
+    "Skywork.json.gz": "bfbc94b836f744e79e092d091dffe0b64c8d181747e65f11128ca598b72c456f",
+    "OLMo.json.gz": "aac7477c2253457e54724b142c1a5528dbda4da5af78df60133af801e648a270",
+    "Qwen.json.gz": "1e20689a40736b1b403608dc4f7e5347907332d8f4837ce14046413d4475fdd7",
+    "DeepSeek.json.gz": "a0af1d0561737f20d13a1e394003a4ca8d76882d9c79d314e073296bda6c2c26"
+  },
+  "sha256": {
+    "refit.py": "a65b0dbdb33c35b6dd066a83c079d4c50fe51c87a5437b5b319ac84c49decb15",
+    "per_case.csv": "a9c7fe51ad47ef998f1f00bce3ff7a6a2f58792673788c8dc081e13c649bfdd2",
+    "run.py": "4b1f30f24df72266943c166dbf9e63b3399f243d7dd12e805f5223198cf34ff8",
+    "deepseek_solver.py": "d3b0bb150babcb0f239fd7768ebbefbb6674ad479f4e2efca11bdf60073f2b99",
+    "olmo_solver.py": "3c94113b0e2a1cf1d1d288d65430dcccfcd0f3f9a1434746bbca917ac26d6c46",
+    "qwen_solver.py": "975e8191f779f61148cedfd6d2989c67b0f2d6725dc2a5f3840ec608446c95b7",
+    "skywork_solver.py": "dc53d88a1616ec52e23395c1c7aaf592666d8d3a1dc7641338a7409201a67dd5"
+  },
+  "cells": 44,
+  "predictions": 1914,
+  "fold_selections": 418,
+  "table2_matched": 870,
+  "max_shared_probability_error": 0.0,
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1"
+}

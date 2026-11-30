@@ -1,0 +1,33 @@
+{
+  "verified_predictions": {
+    "panel_a": 108,
+    "panel_b": 108
+  },
+  "table_cells": 16,
+  "distinct_endpoint_ids": 12,
+  "candidate_C": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "threshold": 0.5,
+  "epsilon": 1e-12,
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "sha256": {
+    "experiments/qwen_appendix/run.py": "0f04aff79d1a15bf934b54ce49a7923a1f9e01ba6ea06430d1f62a59ac2092b9",
+    "experiments/h2_table/run.py": "caf382c5cbd559788d0abfabe066dbabfc6e52ab577cf924e36783308206f088",
+    "experiments/h2_table/qwen_solver.py": "975e8191f779f61148cedfd6d2989c67b0f2d6725dc2a5f3840ec608446c95b7",
+    "experiments/h2_table/input_manifest.json": "e9409339cfeb4e0c18dcfb75b1d9a6ff486b0bf1fa10d15a0bba33d3a8aba0db",
+    "experiments/h2_table/inputs/Qwen.json.gz": "1e20689a40736b1b403608dc4f7e5347907332d8f4837ce14046413d4475fdd7",
+    "experiments/nested_selection/qwen/source/cases.json": "fe6b8a0eaecf8272f6fe2b0af444aa2911c980ee497c58dae96c1360db200df9",
+    "experiments/nested_selection/qwen/solver.py": "d91557f7b1fc4668aea1642b419d60034c9cb4f0416738bc4d2ed9a5ca9cdbe5",
+    "experiments/qwen_endpoint/run.py": "870f76f741cda0179b11d1c0c905368efb94e35c72dd5ab0d660f11c4b5102bc",
+    "experiments/qwen_endpoint/token_text.json": "a76333338fe31221635c9519a6e8169a60f8b25ddb0a376c6c19d8b962158162",
+    "experiments/qwen_endpoint/sha256.json": "53148fe66c6c24443767f174fb1bc3d7d4be156c13b2eb4f91edcc58c5fed3be",
+    "experiments/qwen_endpoint/expected.csv": "98714e1b66b53b158865682dd8476259206f7c6e6ec1b2504d52484e02f726af",
+    "experiments/qwen_appendix/expected.csv": "3e38d50f28fbf5860d1345c772363d02fc165267f9a0f96776d8ac371b4d96c5",
+    "experiments/h2_table/expected.csv.gz": "7ec78b2c17764a8e860e19170685151cc075ab8a490e162144f55d0817f4afcd"
+  }
+}

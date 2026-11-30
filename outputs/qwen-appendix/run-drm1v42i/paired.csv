@@ -1,0 +1,4 @@
+reference,control,both_correct,reference_only,control_only,both_wrong
+D0,P0,5,6,0,1
+D0,E0,11,0,0,1
+fixed_0_D,fold_wise_D_layer_27,1,2,0,0

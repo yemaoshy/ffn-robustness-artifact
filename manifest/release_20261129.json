@@ -1,0 +1,33 @@
+{
+  "snapshot_pdf_sha256": "3a1496e9ee77af97865331be7621ea1858694bfec7264547b97998d8275d847c",
+  "verified": {
+    "table1_model_rows": 4,
+    "original_questions_all_models": 170,
+    "table2_oof_predictions": 1566,
+    "table3_rows": 12,
+    "tables4_6_intervals": 88,
+    "table5_auc_cells": 24,
+    "figure1_subplots": 16,
+    "table7_predictions": 216
+  },
+  "geometry_check": {
+    "scores_compared": 1020,
+    "max_absolute_error": 9.094947017729282e-13,
+    "all_label_ecdf_ranks_exact": true
+  },
+  "small_architecture_forward_smoke": [
+    "DeepSeek",
+    "OLMo",
+    "Qwen",
+    "Skywork"
+  ],
+  "private_score": "organizer-only; manuscript reports 7/14",
+  "archive_replay_verified_models": [
+    "DeepSeek",
+    "OLMo",
+    "Qwen",
+    "Skywork"
+  ],
+  "snapshot_figure1_png_sha256": "e8b080e85ea2103b347334a731c515b2844d1fc838be466c1f3227b567985f6a",
+  "manuscript_snapshot_date": "2026-11-30"
+}

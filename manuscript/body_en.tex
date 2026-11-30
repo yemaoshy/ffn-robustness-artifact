@@ -1,0 +1,164 @@
+\section{Introduction}
+Renaming a variable leaves the mathematics of an olympiad problem unchanged,
+yet it can make the problem harder for a language model to solve. The AIMO
+Interpretability Challenge asks whether we can anticipate such failures from
+the original problem alone \citep{stefanik2026aimointerpretabilitychallenge}.
+For each model--problem pair, the organizers compare the model's accuracy over
+repeated attempts on the original problem with its accuracy on rewrites
+designed to preserve the answer. A substantial drop for even one type of
+rewrite can mark the pair as non-robust. Given the model and the original
+problem, a predictor must infer this robustness label offline, within a fixed
+time budget.
+
+\paragraph{Method in brief.}
+We ask whether the first few tokens of a solution add information about
+robustness beyond what the model encodes when it reads the problem. We measure
+the output norm of a feed-forward network (FFN) layer at the final prompt token,
+then measure it again at the end of a short generated prefix. For each model,
+we fit logistic probes to predict the robustness label from the initial norm,
+the change in log norm, or both.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{The most informative feature combination and the layer selected
+for it vary across models.} On the labelled development questions, Skywork was
+most accurate with both features (11/12 correct), OLMo with the initial norm
+alone (9/9), and Qwen with the change alone (9/12). For these feature choices,
+fold-wise selection repeatedly returned the same layer within each model. The
+Skywork probe selected layer 27 in 11 of 12 folds, the OLMo probe selected
+layer 5 in all 9, and the Qwen probe selected layer 0 in 9 of 12.
+
+\item \textbf{On the DeepSeek proxy task, the probe improves balanced accuracy
+but falls short on competition accuracy.} The joint probe with fold-wise layer
+selection achieved 70.9\% balanced accuracy, compared with 50.0\% for always
+predicting ``non-robust.'' On accuracy, the competition metric, the probe
+correctly classified 99 of 141 proxy-label records (70.2\%), below the
+baseline's 105 of 141 (74.5\%).
+
+\item \textbf{A lightweight single-layer probe.} Each prediction uses at most
+two scalars from one FFN layer. The static probe needs one forward pass over
+the original prompt, and the dynamic probe adds only a short generated prefix.
+\end{enumerate}
+
+\section{Related work}
+\label{sec:related-work}
+\noindent\textbf{Mathematical reasoning under problem variations.}
+An irrelevant sentence can lower a model's accuracy on arithmetic word problems even when the correct answer stays the same \citep{shi2023distracted}. GSM-Symbolic varies the values in problem templates and finds that accuracy can differ across instances \citep{mirzadeh2025gsmsymbolic}. GSM-Plus also tests changes to what the problem asks the solver to find \citep{li2024gsmplus}. These benchmarks measure performance by running models on the variants. In the AIMO Interpretability Challenge, the predictor sees the original problem and must anticipate how the model will perform on rewrites intended to preserve the answer \citep{stefanik2026aimointerpretabilitychallenge}.
+
+\noindent\textbf{Predicting reliability from internal states.}
+\citet{azaria2023internal} trained classifiers on hidden activations to distinguish true statements from false ones. \citet{huang2025mechanisms} used internal variables with identified causal roles to predict whether a model would answer correctly under distribution shift. Our prediction target is whether a given model maintains its accuracy across rewrites of a given problem.
+
+\noindent\textbf{What the FFN output norm measures.}
+\citet{geva2021memories} interpreted transformer FFN layers as key--value memories whose keys respond to patterns in the input. \citet{geva2022concepts} showed how the resulting updates to the residual stream can promote groups of tokens associated with a concept. We retain one aspect of this update, its Euclidean norm, which measures how large a contribution the FFN makes at a given token while discarding its direction.
+
+\noindent\textbf{Signals during early reasoning.}
+\citet{zhang2025verification} found that hidden states can predict the correctness of an intermediate answer before the model finishes expressing it. \citet{david2025temporal} trained probes on hidden states from short reasoning prefixes to predict whether the eventual answer would be correct. By resampling continuations, \citet{bogdan2025anchors} showed that individual reasoning steps can influence the distribution of final answers. We compare the FFN norm at the end of the prompt with its log change over a short prefix to test what early generation adds to robustness prediction.
+
+\section{Method}
+\label{sec:method}
+\subsection{Competition data and labels}
+We fit a separate probe for each model. For OLMo, Qwen and Skywork, the target is the organisers' \texttt{is\_robust} label in the default-effort records of \texttt{train-main-v2} \citep{stefanik2026aimointerpretabilitychallenge}. We encode True as 1 and False as 0. Excluding questions for which the organisers supply no label leaves 9 of 10 OLMo questions, 12 of 14 Qwen questions and 12 of 15 Skywork questions. Table~\ref{tab:system} gives the class counts for each model.
+
+For DeepSeek, we use the 141 \texttt{OVERALL} records released under \texttt{qwen3-8b:low} in the organisers' MATH pilot. These records cover 137 distinct questions. The challenge code maps this identifier to \texttt{DeepSeek-R1-0528-Qwen3-8B}, the checkpoint from which we extract activations. We use the released labels as proxy targets because we did not independently remeasure robustness on this checkpoint. All records for the same original question stay together in every inner and outer split (Appendix~\ref{app:label-source}).
+
+\begin{table}[htbp]
+\caption{Development examples and fixed-layer features by model. Rows and
+original questions count labelled examples only. T/F gives the numbers of
+robust and non-robust labels. Null counts excluded rows with missing labels.
+Subscripts are zero-based layer indices.}
+\label{tab:system}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrl}
+\toprule
+Model & Rows/originals & T/F & Null & Fixed-layer features \\
+\midrule
+DeepSeek & 141/137 & 36/105 & 0 & $F_{28}+D_{28}$ \\
+OLMo & 9/9 & 7/2 & 1 & $F_5$ \\
+Qwen & 12/12 & 8/4 & 2 & $F_{11}$ \\
+Skywork & 12/12 & 9/3 & 3 & $F_{27}+D_{27}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reading the FFN at two positions}
+\noindent\textbf{Prompt readout.} We format each original question with the model's chat template and include the assistant generation prompt. Let $h_{\ell,t}$ be the output vector of the feed-forward network (FFN) down-projection, \texttt{mlp.down\_proj}, in block $\ell$ at token position $t$. This vector is the FFN's contribution to the residual update \citep{geva2022concepts}. We take the first reading at $t_0$, the final token of the assistant generation prompt. For a given model, the template places the same token here for every question. Information from the preceding question tokens reaches this position through causal self-attention. Our static feature is the Euclidean norm $F_\ell=\lVert h_{\ell,t_0}\rVert_2$.
+
+\noindent\textbf{Short-prefix readout.} To obtain the second reading, we greedily generate up to 64 tokens. We read the same FFN layer \emph{after} the model has processed the last generated token in the prefix. We stop at the first end-of-sequence (EOS) token or after 64 tokens and take $t_1$ to be the position of the last non-EOS token in the prefix. If the first generated token is EOS, the prefix is empty and $D_\ell$ is undefined. With $\epsilon=10^{-12}$, the dynamic feature is
+\begin{equation}
+D_\ell=\log\!\big(\lVert h_{\ell,t_1}\rVert_2+\epsilon\big)-\log\!\big(\lVert h_{\ell,t_0}\rVert_2+\epsilon\big).
+\end{equation}
+A positive $D_\ell$ means that the FFN output norm has increased since the model read the prompt. We evaluate three probe inputs at each layer: $F_\ell$, $D_\ell$, and the two-dimensional vector $(F_\ell,D_\ell)$. The appendix also visualises the output of the model's final root mean square normalisation (RMSNorm), which rescales the residual vector by its stabilised root mean square and applies a learned elementwise gain. This additional readout is used only for the visualisations.
+
+\subsection{Fitting and selecting the probe}
+\noindent\textbf{Classifier.} For each probe input, we standardise each feature using the mean and population standard deviation of the current training subset. We fit an L2-regularised logistic regression with an unpenalised intercept and class weights inversely proportional to the class frequencies in that subset. The classifier estimates the probability of a robust label. We search $C\in\{0.1,1,10\}$, where smaller $C$ gives stronger regularisation. If the training subset contains only robust labels, we assign every held-out example a robustness probability of 1. If it contains only non-robust labels, we assign probability 0.
+
+\noindent\textbf{Layer and parameter selection.} We evaluate each feature family separately. Within each outer training set, inner cross-validation selects the layer and $C$ that maximise balanced accuracy (BA). We pool the inner validation predictions, compute recall for each class and take the mean of the two recalls. Candidate layers span all blocks, numbered from zero: 0--27 for Skywork, 0--31 for OLMo and Qwen, and 0--35 for DeepSeek. We predict robust at probability $p\geq0.5$. For all four models, we retain candidates within $10^{-12}$ of the highest pooled BA, then retain those within $10^{-12}$ of the lowest mean log loss among the survivors. We clip probabilities to $[10^{-12},1-10^{-12}]$ for log loss. We resolve any remaining tie by smaller $C$, then lower layer index. We refit the selected probe on the full outer training set and predict the held-out questions.
+
+\noindent\textbf{Fixed-layer comparisons.} If inner validation repeatedly selects the same layer for a given model and feature family, does using one readout layer across folds improve held-out accuracy? To examine this question, we compare fold-wise selection with a layer chosen during development for each model: 27 for Skywork, 5 for OLMo, 11 for Qwen and 28 for DeepSeek. We use that layer for all three feature families. Within each family we keep the outer and inner splits, the $C$ grid, the selection rule and the threshold of 0.5 the same, and tune only $C$. This also lets us compare the three feature families at the same layer. Because the layer choices used these development questions, the comparison is exploratory.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\noindent\textbf{Evaluation splits.} We use nested cross-validation \citep{cawley2010selection}. For OLMo, Qwen and Skywork, each outer fold holds out one question. OLMo and Qwen also use leave-one-question-out validation in the inner loop, while Skywork uses three inner folds. DeepSeek uses five outer folds and three inner folds, both grouped by original question. The 64-token measurement window was fixed during development, and all out-of-fold predictions evaluate the feature families within this same window. Independent data would be needed to validate the choice of measurement window or feature family.
+
+\noindent\textbf{Baselines and metrics.} On the same outer folds, we compare each model's probes with the training-fold majority class and two classifiers using only the prompt. The first uses log prompt length. The second adds the fractions of digits and mathematical symbols in the problem text. Both use the same $C$ grid, selection rule and decision threshold as the probes. We report accuracy, the competition metric, alongside BA and, for probabilistic classifiers, log loss. Correct predictions are counted per question for OLMo, Qwen and Skywork and per proxy-label record for DeepSeek.
+
+\section{Results}
+\label{sec:results}
+\subsection{Layer selection within training folds}
+We first ask which layers the classifier selects and how often it predicts the held-out label correctly. For each feature family, inner validation selects one layer and one value of $C$ per outer fold. Table~\ref{tab:h2} compares the resulting predictions with three activation-free baselines. Table~\ref{tab:adaptive-selection} shows how often each layer was selected. We report accuracy and balanced accuracy as percentages, with pointwise 95\% intervals in brackets.
+
+With layers selected within training folds, the most accurate feature family differed across the three small development sets. Accuracy was 91.7~[61.5, 99.8] for Skywork with joint features ($F+D$), 100.0~[66.4, 100.0] for OLMo with the static feature ($F$), and 75.0~[42.8, 94.5] for Qwen with the dynamic feature ($D$). These probes correctly classified two more questions than the training-fold majority on Skywork and OLMo, and one more on Qwen. For these feature families, Skywork layer 27, OLMo layer 5 and Qwen layer 0 were selected in 11/12, 9/9 and 9/12 outer folds, respectively (Table~\ref{tab:adaptive-selection}). They were the only layers to attain the highest inner BA in 10, 7 and 9 of those folds, respectively. For Qwen with $F$ alone, layer 11 was selected in six folds and shared the highest inner BA with another layer in all six.
+
+On the DeepSeek proxy-label records, the joint probe with fold-wise layer selection scored 70.2~[62.1, 78.1] on accuracy, below the always-False baseline of 74.5 (99/141 versus 105/141 correct). Its balanced accuracy was higher, at 70.9~[61.9, 79.4] versus 50.0. The probe identified 26 of the 36 robust records but misclassified 32 of the 105 non-robust records.
+
+\begin{table}[htbp]
+\caption{Held-out predictions on matched folds: correct/total (accuracy, balanced accuracy; both in percent). Majority uses training labels only; for DeepSeek it always predicts False. The prompt-only baseline $B$ uses log prompt length and the fractions of digits and mathematical symbols in the problem text. DeepSeek counts 141 official pilot records from 137 questions; other columns count questions. The fixed-layer results describe the development sets on which the layers were chosen.}
+\label{tab:h2}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{h2_table.tex}}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Layer selection within training folds and performance on held-out questions. Parentheses give the number of outer folds that selected each layer (numbered from zero). Correct predictions count questions for Skywork, OLMo and Qwen, and proxy-label rows for DeepSeek (141 rows from 137 questions). BA is balanced accuracy.}
+\label{tab:adaptive-selection}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrlrr@{}}
+\toprule
+Model & Features & Folds & Selected layers (count) & Correct & BA (\%) \\
+\midrule
+DeepSeek & $F_l$ & 5 & 28 (3), 34 (2) & 93/141 & 63.45 \\
+DeepSeek & $D_l$ & 5 & 32 (3), 6 (1), 29 (1) & 78/141 & 49.92 \\
+DeepSeek & $F_l+D_l$ & 5 & 28 (3), 27 (1), 34 (1) & 99/141 & 70.87 \\
+\midrule
+OLMo & $F_l$ & 9 & 5 (9) & 9/9 & 100.00 \\
+OLMo & $D_l$ & 9 & 21 (4), 20 (2), 19 (1), 29 (1), 30 (1) & 1/9 & 7.14 \\
+OLMo & $F_l+D_l$ & 9 & 5 (6), 20 (2), 30 (1) & 5/9 & 35.71 \\
+\midrule
+Qwen & $F_l$ & 12 & 11 (6), 28 (4), 8 (1), 24 (1) & 8/12 & 62.50 \\
+Qwen & $D_l$ & 12 & 0 (9), 27 (3) & 9/12 & 81.25 \\
+Qwen & $F_l+D_l$ & 12 & 0 (3), 27 (3), 26 (2), 2 (1), 15 (1), 18 (1), 24 (1) & 4/12 & 37.50 \\
+\midrule
+Skywork & $F_l$ & 12 & 4 (2), 5 (2), 21 (2), 23 (2), 8 (1), 13 (1), 22 (1), 24 (1) & 1/12 & 5.56 \\
+Skywork & $D_l$ & 12 & 5 (5), 27 (3), 7 (2), 0 (1), 20 (1) & 4/12 & 22.22 \\
+Skywork & $F_l+D_l$ & 12 & 27 (11), 8 (1) & 11/12 & 83.33 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Static and dynamic information is complementary on Skywork}
+We next hold one layer fixed per model and compare the features on the same development questions (Table~\ref{tab:h2}). At Skywork layer 27, the joint classifier gave 12/12 correct, compared with 2/12 for the static norm and 9/12 for the dynamic change. At OLMo layer 5 and Qwen layer 11, adding the dynamic change reduced the number correct from 9 to 8 and from 11 to 8, respectively. At DeepSeek layer 28, the joint and static classifiers correctly classified 102 and 101 of the 141 pilot records, respectively. Both fell below the 105 correct for always-False. These comparisons describe feature contributions at layers chosen during development.
+
+Comparing the two layer-selection strategies within each feature family, fixing the development layer increased the number correct in 10 of the 12 model--feature combinations. For Skywork with $F+D$, the only fold to select layer 8 rather than layer 27 also produced the only error. Fixing layer 27 corrected that prediction (11/12 to 12/12). OLMo with $F$ selected layer 5 in every fold and scored 9/9 under both strategies. For Qwen with $D$, layer 0 was selected in nine folds, whereas fixing layer 11 reduced the number correct from 9/12 to 7/12. Appendix Table~\ref{tab:qwen-fixed-endpoint} compares both fixed layers and reports controls that use only the 64th generated token.
+
+\subsection{Adding activation features to prompt features}
+We return to fold-wise layer selection to ask whether the probes gain accuracy from activations when the prompt features $B$ are already available. On Skywork, the joint activation probe classified 11/12 questions correctly on its own (Table~\ref{tab:h2}), yet adding the same two features to the prompt-only baseline left accuracy unchanged at 8/12 (Table~\ref{tab:surface-accuracy}). Adding both features increased the number correct on all three other development sets, from 8/12 to 12/12 on Qwen, from 4/9 to 5/9 on OLMo and from 87/141 to 91/141 on DeepSeek's proxy labels. DeepSeek's majority baseline gave 105/141 correct. On Qwen, adding either $F$ or $D$ alone gave 11/12 correct. On OLMo, adding only $F$ gave 8/9 correct. Table~\ref{tab:surface-accuracy} reports pointwise accuracy intervals for all 11 feature combinations. Appendix~\ref{app:score-intervals} describes both interval calculations and gives the corresponding balanced-accuracy intervals in Table~\ref{tab:surface-controls-full}.
+\input{surface_accuracy}
+\FloatBarrier
+
+\section{Conclusion}
+The FFN output norm at the end of the prompt and its log change over a short generated prefix give us a simple way to test whether early generation helps predict mathematical robustness. With the layer selected within each training fold, Skywork was most accurate with both features (11/12), OLMo with the prompt-end norm alone (9/9), and Qwen with the change alone (9/12). On DeepSeek's proxy labels, the joint probe identified 26 of 36 robust records but made fewer correct predictions overall than the majority baseline (99/141 versus 105/141). For each model, these differences suggest comparing probes that use a second FFN reading with two baselines on the same held-out questions. One uses only the prompt-end norm and the other uses only features of the question text.
+
+Our full submission correctly predicted 7 of 14 labels on the Small-track private leaderboard. A single prediction changes that score by 7.1 percentage points, which makes the leaderboard a coarse guide to choosing a decision threshold. A more informative test would fix the layer, features and threshold for each model in advance, then evaluate on a larger set of independently labelled questions whether the second reading improves on the first.

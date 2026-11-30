@@ -1,0 +1,47 @@
+{
+  "version": "skywork-f27-delta64-jointc300-v1",
+  "model_id": "Skywork/Skywork-OR1-Math-7B",
+  "reasoning_effort": "default",
+  "revision": "fcef970f1d10682f13c182b280146a194ed57d1e",
+  "block_index": 27,
+  "hidden_size": 3584,
+  "num_hidden_layers": 28,
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "max_input_tokens": 4096,
+  "max_new_tokens": 64,
+  "seed": 20261101,
+  "prompt": "native user-only, add_generation_prompt=True, no truncation",
+  "features": [
+    "F_norm_prompt_block27",
+    "log(F_prefix64+1e-12)-log(F_prompt+1e-12)"
+  ],
+  "C": 300.0,
+  "mean": [
+    945.5598889051136,
+    0.1347437026939753
+  ],
+  "scale": [
+    119.20079282545454,
+    0.31409503743775896
+  ],
+  "coef": [
+    -7.872621678387213,
+    -11.768930106730194
+  ],
+  "intercept": 6.785065096654719,
+  "threshold": 0.5,
+  "snapshot_file_hashes": {
+    "config.json": "6673df32586bddb5814977e6dff3cf301a48d10a48f485c90e7709e33ab79a95",
+    "generation_config.json": "887c61443f5923fc8eea13fbebdee6f9a77fe4b9d16f88a2bb8aac74291baf80",
+    "model.safetensors.index.json": "998a078123ffc97763690de7f2a677eb89168af5eaf8a5e12e6bc24d18e25bdb",
+    "special_tokens_map.json": "59cda48bbe8bab9d61ffb410e6e3c07b6d98bff73cee7c88ff8b51f95f21ab1c",
+    "tokenizer.json": "e20ddafc659ba90242154b55275402edeca0715e5dbb30f56815a4ce081f4893",
+    "tokenizer_config.json": "8c32f3b0afaf748b128843f4301cc267e9384a83e7a2b40054fb77b1d2cfba5b"
+  },
+  "training_n": 12,
+  "positive_n": 9,
+  "excluded_null_n": 3,
+  "early_eos": "use last processed non-EOS endpoint; no non-EOS token raises error",
+  "selection": "Fixed layer27 and length64 by user request; 3-fold grouped joint C/threshold selection on official training originals: pooled BA, logloss, threshold distance to0.5, C order, threshold order. C<=300; no external-test or leaderboard tuning. Full refit is deployment only, not OOF."
+}
